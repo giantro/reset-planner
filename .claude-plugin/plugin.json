@@ -2,11 +2,21 @@
   "name": "reset-planner",
   "displayName": "Reset Planner",
   "version": "0.1.0",
-  "description": "Choose when your 5-hour usage window resets. A scheduled one-word Haiku message opens the window at the right time, in the cloud or on your Mac, and a band above the prompt shows usage and the reset countdown.",
-  "author": { "name": "jonny648", "url": "https://github.com/jonny648" },
+  "description": "For Claude Pro and Max plans: choose when your 5-hour usage window resets. A scheduled one-word Haiku message opens the window at the time you pick, from the cloud or your Mac, and a band above the prompt shows usage and the reset countdown.",
+  "author": {
+    "name": "jonny648",
+    "url": "https://github.com/jonny648"
+  },
   "homepage": "https://github.com/jonny648/reset-planner",
   "repository": "https://github.com/jonny648/reset-planner",
   "license": "MIT",
-  "keywords": ["usage", "rate-limit", "schedule", "productivity"],
-  "engines": { "claude-code": ">=2.1.331" }
+  "keywords": [
+    "usage",
+    "rate-limit",
+    "schedule",
+    "productivity"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.331"
+  }
 }

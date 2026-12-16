@@ -107,6 +107,9 @@ async function saveConfig($) {
 async function rememberLimits($, rateLimits) {
   if (!Array.isArray(rateLimits) || rateLimits.length === 0) return
   const now = Date.now()
+  // A reading with no five_hour window means this account has no 5-hour
+  // limit, as on verified Ultra accounts.
+  if (!rateLimits.some((r) => r.kind === 'five_hour')) five = { none: true, seenAt: now }
   for (const r of rateLimits) {
     if (r.kind === 'five_hour') five = { percentUsed: r.percentUsed, resetsAt: r.resetsAt, seenAt: now }
     if (r.kind === 'seven_day') seven = { percentUsed: r.percentUsed, resetsAt: r.resetsAt, seenAt: now }
@@ -196,6 +199,7 @@ async function removeLocal($) {
 
 function windowLine(now) {
   if (!five) return '5h window: no reading yet, it appears after your first message'
+  if (five.none) return '5h window: none on this account, only weekly limits apply'
   const resets = five.resetsAt ? new Date(five.resetsAt) : null
   if (resets && resets <= now) return '5h window: reset at ' + clockTime(resets) + ', no window open'
   const pct = Math.round(five.percentUsed) + '% used'

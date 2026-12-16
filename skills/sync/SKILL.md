@@ -37,7 +37,7 @@ Then delete every owned task whose name is not in the plan.
 
 Do not run any of the tasks now. Running one would open a usage window immediately.
 
-If the scheduling tool is not available in this session, tell the user in one line that cloud sync needs a claude.ai Pro, Max or Ultra login in Claude Code, and that they can still use the local engine on a Mac. Then stop without writing the state file.
+If the scheduling tool is not available in this session, tell the user in one line that cloud sync needs Claude Code signed in with a claude.ai plan that includes cloud scheduled tasks (Pro, Max, Ultra, or Team and Enterprise where the organization allows them), and that they can still use the local engine on a Mac. Then stop without writing the state file.
 
 ## 3. Record the result
 
