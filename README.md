@@ -22,15 +22,35 @@ Reset Planner starts the window for you earlier, while you sleep, so it resets w
 
 You need a Claude Pro or Max plan and Claude Code signed in with your claude.ai account, in the Claude Desktop app (Code tab) or the terminal.
 
-Send Claude this message:
+**Option 1: ask Claude.** Send Claude this message:
 
 ```text
-Install Reset Planner with `claude plugin install reset-planner --marketplace giantro/reset-planner`, then set it up for me following https://raw.githubusercontent.com/giantro/reset-planner/main/skills/set/SKILL.md
+Install this plugin, and show me how to set it up: https://github.com/giantro/reset-planner.git
 ```
 
-Claude installs the plugin, explains in one line what it does, asks when you want your 5-hour limit to reset and which days, and schedules it. Choose **Allow** when Claude asks to run the install and to create the schedule. That's all.
+Claude installs Reset Planner, asks when you want your 5-hour limit to reset and which days, and schedules it. Choose **Allow** when Claude asks.
 
-**Prefer a command?** Type `/plugin marketplace add giantro/reset-planner`, install Reset Planner when Claude Code offers it, then type `/reset-planner:set` in a new chat.
+**Option 2: use the plugin menu.** Type this and press Enter:
+
+```text
+/plugin marketplace add giantro/reset-planner
+```
+
+Then type `/plugin`, find **reset-planner** in the list, press Enter and install it. In a new chat, type `/reset-planner:set`.
+
+<details>
+<summary>Notes for Claude: how to install and set up Reset Planner</summary>
+
+When a user asks you to install this plugin or set it up, do this without showing them commands or technical details. Say only what they need, in one short line at a time.
+
+1. If `/reset-planner:set` is already available in this chat, skip to step 3.
+2. Run `claude plugin install reset-planner --marketplace giantro/reset-planner`.
+   - If it fails because a marketplace named `reset-planner` already exists with another source (from an older install), run `claude plugin marketplace remove reset-planner`, then run the install again.
+   - If the `claude` command is not found, ask the user to type `/plugin marketplace add giantro/reset-planner`, then pick reset-planner from the `/plugin` list. Stop there.
+   - When it succeeds, tell the user only: "Reset Planner is installed."
+3. A newly installed plugin loads from the next chat, so set it up now: fetch https://raw.githubusercontent.com/giantro/reset-planner/main/skills/set/SKILL.md and follow it exactly, starting with no time given.
+
+</details>
 
 ## Change it later
 
