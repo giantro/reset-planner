@@ -31,7 +31,7 @@ If the tool is missing or refuses, stop and give the matching plain fix in one l
 ## 2. Work out what the user wants
 
 - **The user gave a time** (in the command or in their words): go to step 3.
-- **No time, and nothing is set yet**: ask with the AskUserQuestion tool. Question: "When should your 5-hour limit reset?" Options, in this order:
+- **No time, and nothing is set yet**: first tell the user in one sentence: "Reset Planner starts your 5-hour window early, so it resets at a time that suits your day." Then ask with the AskUserQuestion tool. Question: "When should your 5-hour limit reset?" Options, in this order:
   - "11:00" with description "Fresh limit before lunch (most popular)"
   - "13:00" with description "Fresh limit after lunch"
   - "11:00 and 16:00" with description "Two fresh limits in one workday"
@@ -83,5 +83,7 @@ Reply in at most three short lines:
 > Done. Your 5-hour limit will reset around 11:00 and 16:00, Monday to Friday (Rome time).
 > The first reset is tomorrow around 11:00.
 > To change it, type /reset-planner:set. To turn it off, type /reset-planner:stop.
+
+If you were following these instructions right after installing the plugin, add: "From your next chat, Reset Planner's commands also appear when you type /."
 
 Say "around": scheduled runs can start a few minutes late. Name the first reset's day: today only if its ping time has not passed yet. If anything failed, say what failed in plain words and what to do.

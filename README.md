@@ -18,46 +18,34 @@ On the Claude Pro and Max plans, your usage limit runs in 5-hour windows. A wind
 
 Reset Planner starts the window for you earlier, while you sleep, so it resets when it suits you. Tell it "reset at 11:00" and it sends Claude one tiny message at 06:02 every morning. Your window then resets around 11:00, and a fresh one covers your afternoon. It runs in the cloud, so your computer can be off.
 
-## Install
+## Install and set up
 
 You need a Claude Pro or Max plan and Claude Code signed in with your claude.ai account, in the Claude Desktop app (Code tab) or the terminal.
 
-**Step 1.** Copy this message, send it to Claude in Claude Code, and choose **Allow** when Claude asks to run the command:
+Send Claude this message:
 
 ```text
-Install this Claude Code plugin for me by running: claude plugin install reset-planner --marketplace giantro/reset-planner
+Install Reset Planner with `claude plugin install reset-planner --marketplace giantro/reset-planner`, then set it up for me following https://raw.githubusercontent.com/giantro/reset-planner/main/skills/set/SKILL.md
 ```
 
-**Step 2.** Type `/reload-plugins` (or restart the app), then type `/reset-planner:set` and answer the two questions. Done.
+Claude installs the plugin, explains in one line what it does, asks when you want your 5-hour limit to reset and which days, and schedules it. Choose **Allow** when Claude asks to run the install and to create the schedule. That's all.
 
-**Prefer a command?** Type this instead, then install Reset Planner when Claude Code offers it, or from the list that `/plugin` opens:
+**Prefer a command?** Type `/plugin marketplace add giantro/reset-planner`, install Reset Planner when Claude Code offers it, then type `/reset-planner:set` in a new chat.
 
-```text
-/plugin marketplace add giantro/reset-planner
-```
+## Change it later
 
-## Use
-
-Type:
-
-```text
-/reset-planner:set
-```
-
-Claude asks two questions: **When should your 5-hour limit reset?** and **Which days?** When the request to schedule appears, choose **Allow**. That's it.
-
-Already set up? Type `/reset-planner:set` again to see your times and change, add or turn them off.
-
-You can also just ask Claude in your own words:
+Just ask Claude in your own words:
 
 - "Reset my limit at 11 on weekdays"
 - "Also reset it at 16:00"
 - "When does my limit reset?"
 - "Stop the automatic resets"
 
+Or use a command:
+
 | Command | What it does |
 | :- | :- |
-| `/reset-planner:set 11:00 weekdays` | Set or change your reset times |
+| `/reset-planner:set` | See, change, add or turn off your reset times |
 | `/reset-planner:status` | Show your reset times and the next one |
 | `/reset-planner:stop` | Turn it off |
 

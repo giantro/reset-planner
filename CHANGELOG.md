@@ -6,7 +6,8 @@ All notable changes to Reset Planner are listed here. The format follows [Keep a
 
 ### Changed
 
-- Install by sending Claude one message, with `/plugin marketplace add giantro/reset-planner` as the alternative. Update section added.
+- Install and setup in one message to Claude: it installs the plugin and sets the reset time in the same chat, with no reload. `/plugin marketplace add giantro/reset-planner` stays as the alternative. Update section added.
+- First-time setup opens with one sentence on what Reset Planner does.
 - The repository moved to `giantro/reset-planner`.
 
 ## [0.2.1] - 2026-12-16
