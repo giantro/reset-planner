@@ -57,6 +57,13 @@ Commands:
 - Anthropic documents that the window starts with your first message, but not whether the start is rounded. Check the reset time in the band after the first ping and adjust if needed.
 - Cloud runs can start a few minutes late, and cloud tasks cannot run more often than once an hour.
 
+## Security
+
+- The ping can only answer in text: it runs Haiku with no tools, no MCP servers and no saved session (`--tools '' --strict-mcp-config --no-session-persistence`), and the cloud tasks use one fixed prompt.
+- The sync skill treats `schedule.json` as data. It checks every task name, cron line and prompt against fixed patterns before it touches your cloud tasks, and it only ever changes tasks whose name starts with `reset-planner `.
+- Time zones, paths and commands written into cron lines, `ping.sh` and the launchd file are validated and quoted, and tests run hostile values through a real shell to prove nothing executes.
+- Nothing leaves your machine except the scheduled tasks you sync to your own Claude account.
+
 ## Development
 
 ```bash

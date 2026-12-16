@@ -10,19 +10,39 @@ export const DAY_SHORT = { 0: 'Sun', 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 
 export const DAY_LETTER = { 0: 'S', 1: 'M', 2: 'T', 3: 'W', 4: 'T', 5: 'F', 6: 'S' }
 
 export const TASK_PREFIX = 'reset-planner'
+export const MAX_SLOTS = 20
+
+// Keep slot ids short, safe as element keys, and unique.
+function uniqueId(id, i, seen) {
+  let out = typeof id === 'string' && /^[A-Za-z0-9_-]{1,16}$/.test(id) ? id : 's' + (i + 1)
+  while (seen.has(out)) out += 'x'
+  seen.add(out)
+  return out
+}
 export const PING_PROMPT =
   'This is an automatic Reset Planner ping that opens a new usage window. ' +
-  'Reply with only the word OK. Do not use any tools.'
+  'Reply with only the word OK. Do not use any tools or read any files.'
+
+// An IANA zone name such as Europe/Rome. Anything else is refused, because the
+// zone is written into cron lines and read by the sync skill.
+const TZ_RE = /^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+){0,2}$/
+export function safeTimezone(tz) {
+  return typeof tz === 'string' && tz.length <= 64 && TZ_RE.test(tz) ? tz : ''
+}
 
 export function defaultConfig(timezone) {
   return {
     version: 1,
-    timezone: timezone || 'UTC',
+    timezone: safeTimezone(timezone) || 'UTC',
     engine: 'cloud',
     offsetMinutes: 2,
     showBand: true,
     slots: [{ id: 's1', mode: 'reset', time: '11:00', days: [1, 2, 3, 4, 5], enabled: true }],
   }
+}
+
+export function uniqSorted(values) {
+  return [...new Set(values)].sort((a, b) => a - b)
 }
 
 export function pad2(n) {
@@ -52,20 +72,22 @@ export function normalizeConfig(raw, timezone) {
   const offset = Number.isInteger(raw.offsetMinutes) && raw.offsetMinutes >= 0 && raw.offsetMinutes <= 30
     ? raw.offsetMinutes
     : base.offsetMinutes
+  const seen = new Set()
   const slots = Array.isArray(raw.slots)
     ? raw.slots
         .filter((s) => s && parseTime(s.time) !== null)
+        .slice(0, MAX_SLOTS)
         .map((s, i) => ({
-          id: typeof s.id === 'string' && s.id ? s.id : 's' + (i + 1),
+          id: uniqueId(s.id, i, seen),
           mode: s.mode === 'start' ? 'start' : 'reset',
           time: formatTime(parseTime(s.time)),
-          days: [...new Set((Array.isArray(s.days) ? s.days : []).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort(),
+          days: uniqSorted((Array.isArray(s.days) ? s.days : []).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)),
           enabled: s.enabled !== false,
         }))
     : base.slots
   return {
     version: 1,
-    timezone: typeof raw.timezone === 'string' && raw.timezone ? raw.timezone : base.timezone,
+    timezone: safeTimezone(raw.timezone) || base.timezone,
     engine,
     offsetMinutes: offset,
     showBand: raw.showBand !== false,
@@ -87,7 +109,7 @@ export function fireFor(slot, offsetMinutes) {
   const dayShift = Math.floor(raw / 1440)
   const minute = ((raw % 1440) + 1440) % 1440
   const days = slot.days.map((d) => (((d + dayShift) % 7) + 7) % 7)
-  return { minute, days: [...new Set(days)].sort() }
+  return { minute, days: uniqSorted(days) }
 }
 
 // Group the enabled slots by fire time, merging their days. One group becomes
@@ -103,19 +125,18 @@ export function fireGroups(config) {
   }
   return [...byMinute.entries()]
     .sort((a, b) => a[0] - b[0])
-    .map(([minute, set]) => ({ minute, days: [...set].sort() }))
+    .map(([minute, set]) => ({ minute, days: uniqSorted(set) }))
 }
 
 export function cronDays(days) {
-  if (days.length === 7) return '*'
-  const sorted = [...days].sort()
-  if (sorted.join(',') === '1,2,3,4,5') return '1-5'
-  if (sorted.join(',') === '0,6') return '0,6'
-  return sorted.join(',')
+  const key = uniqSorted(days).join(',')
+  if (key === '0,1,2,3,4,5,6') return '*'
+  if (key === '1,2,3,4,5') return '1-5'
+  return key
 }
 
 export function describeDays(days) {
-  const sorted = [...days].sort()
+  const sorted = uniqSorted(days)
   const key = sorted.join(',')
   if (sorted.length === 7) return 'every day'
   if (key === '1,2,3,4,5') return 'Mon-Fri'
@@ -189,16 +210,22 @@ export function launchdPlist(label, scriptPath, logPath, entries) {
   ].join('\n')
 }
 
-export function pingScript(claudeBin, workDir) {
-  const q = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'"
-  return [
+export function pingScript(claudeBin, workDir, path) {
+  const q = (s) => "'" + String(s).replace(/[\0\r\n]/g, '').replace(/'/g, "'\\''") + "'"
+  const lines = [
     '#!/bin/sh',
     '# Reset Planner local engine: opens a new Claude usage window with one tiny Haiku message.',
+  ]
+  // Only absolute PATH entries: a relative one would resolve inside workDir.
+  const safePath = String(path || '').split(':').filter((p) => p.startsWith('/')).join(':')
+  if (safePath) lines.push('PATH=' + q(safePath) + '; export PATH')
+  return lines.concat([
     'cd ' + q(workDir) + ' || exit 1',
     'echo "[$(date)] ping"',
-    q(claudeBin) + ' -p --model haiku --max-turns 1 ' + q(PING_PROMPT),
+    // No tools, no MCP servers, nothing saved: the ping can only answer in text.
+    q(claudeBin) + " -p --model haiku --max-turns 1 --tools '' --strict-mcp-config --no-session-persistence " + q(PING_PROMPT),
     '',
-  ].join('\n')
+  ]).join('\n')
 }
 
 function xmlEscape(s) {
@@ -222,19 +249,21 @@ export function nextFire(config, now) {
   return null
 }
 
-// Slots whose windows overlap an earlier one on the same day: their ping lands
-// while a window is still open, so it would not move the reset.
+// Slots whose window opens while an earlier one is still open. Their ping
+// would not move the reset. Compared on a whole week, so a window that runs
+// past midnight is caught too.
 export function overlaps(config) {
+  const WEEK_MINUTES = 7 * 1440
+  const starts = []
+  for (const s of config.slots) {
+    if (!s.enabled) continue
+    for (const d of s.days) starts.push({ id: s.id, t: (d * 1440 + sessionStartMinutes(s) + WEEK_MINUTES) % WEEK_MINUTES })
+  }
   const warn = new Set()
-  const enabled = config.slots.filter((s) => s.enabled && s.days.length)
-  for (const a of enabled) {
-    for (const b of enabled) {
-      if (a === b) continue
-      const shared = a.days.some((d) => b.days.includes(d))
-      if (!shared) continue
-      const sa = sessionStartMinutes(a)
-      const sb = sessionStartMinutes(b)
-      if (sb > sa && sb - sa < WINDOW_MINUTES) warn.add(b.id)
+  for (const a of starts) {
+    for (const b of starts) {
+      const gap = (b.t - a.t + WEEK_MINUTES) % WEEK_MINUTES
+      if (a.id !== b.id && gap > 0 && gap < WINDOW_MINUTES) warn.add(b.id)
     }
   }
   return warn
