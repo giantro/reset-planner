@@ -1,12 +1,15 @@
 {
   "name": "reset-planner",
-  "owner": { "name": "jonny648", "url": "https://github.com/jonny648" },
-  "description": "Reset Planner for Claude Code",
+  "owner": {
+    "name": "jonny648",
+    "url": "https://github.com/jonny648"
+  },
+  "description": "Reset Planner: choose when your Claude 5-hour usage limit resets.",
   "plugins": [
     {
       "name": "reset-planner",
       "source": ".",
-      "description": "Choose when your 5-hour usage window resets."
+      "description": "Choose when your Claude 5-hour usage limit resets. Works from the cloud, even with your computer off."
     }
   ]
 }

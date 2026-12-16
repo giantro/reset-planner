@@ -1,0 +1,15 @@
+{
+  "name": "reset-planner",
+  "version": "0.2.1",
+  "private": true,
+  "description": "Claude Code plugin: choose when your 5-hour usage limit resets.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/skills.test.mjs",
+    "validate": "claude plugin validate . && claude plugin validate .claude-plugin/marketplace.json"
+  }
+}

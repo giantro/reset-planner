@@ -1,0 +1,44 @@
+name: Bug report
+description: Something did not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you typed, what Claude replied, and what you expected.
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: Where do you use Claude Code?
+      options:
+        - Claude Desktop app (Code tab)
+        - Terminal
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: plan
+    attributes:
+      label: Your Claude plan
+      options:
+        - Pro
+        - Max
+        - Ultra
+        - Team
+        - Enterprise
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Run `claude --version`, and check the plugin version under `/plugin`.
+      placeholder: Claude Code 2.1.348, Reset Planner 0.2.1
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Screenshots help. Please remove anything private.

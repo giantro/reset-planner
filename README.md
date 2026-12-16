@@ -1,12 +1,26 @@
-# Reset Planner
+<p align="center">
+  <img src=".claude-plugin/icon.png" alt="Reset Planner icon" width="96" height="96">
+</p>
 
-Choose when your Claude 5-hour usage limit resets.
+<h1 align="center">Reset Planner</h1>
+
+<p align="center">
+  Choose when your Claude 5-hour usage limit resets.
+</p>
+
+<p align="center">
+  <a href="https://github.com/jonny648/reset-planner/actions/workflows/ci.yml"><img src="https://github.com/jonny648/reset-planner/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/jonny648/reset-planner/releases/latest"><img src="https://img.shields.io/github/v/release/jonny648/reset-planner" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
 On the Claude Pro and Max plans, your usage limit runs in 5-hour windows. A window starts with your first message and resets 5 hours later ([Anthropic: usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work)). If you start at 9:00 and use a lot, you can run out mid-morning and wait until 14:00.
 
 Reset Planner starts the window for you earlier, while you sleep, so it resets when it suits you. Tell it "reset at 11:00" and it sends Claude one tiny message at 06:02 every morning. Your window then resets around 11:00, and a fresh one covers your afternoon. It runs in the cloud, so your computer can be off.
 
 ## Install
+
+You need a Claude Pro or Max plan and Claude Code version 2.1.331 or later, signed in with your claude.ai account.
 
 In the Claude Desktop app (Code tab) or Claude Code in the terminal, type these two lines, one at a time:
 
@@ -78,13 +92,9 @@ The plugin is three short instruction files (skills). It has no app, no backgrou
 
 Version 0.1 had a panel, a band above the prompt and a Mac option. They are gone. Run `/reset-planner:set` once and choose your times again: it replaces the old cloud tasks and removes the old Mac schedule if you had one. You can delete the old folder `~/.claude/reset-planner`.
 
-## Development
+## Contributing
 
-```bash
-claude --plugin-dir ./reset-planner      # load from a checkout
-claude plugin validate ./reset-planner
-node --test tests/skills.test.mjs        # checks the skills and their time rules
-```
+Bug reports and ideas are welcome in [issues](https://github.com/jonny648/reset-planner/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) to work on the code, [SECURITY.md](SECURITY.md) to report a security problem, and [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## Disclaimer
 
