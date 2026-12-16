@@ -1,0 +1,12 @@
+{
+  "name": "smart-reset",
+  "owner": { "name": "jonny648", "url": "https://github.com/jonny648" },
+  "description": "Smart Reset for Claude Code",
+  "plugins": [
+    {
+      "name": "smart-reset",
+      "source": ".",
+      "description": "Choose when your 5-hour usage window resets."
+    }
+  ]
+}

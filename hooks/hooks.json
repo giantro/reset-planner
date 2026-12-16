@@ -1,0 +1,4 @@
+{
+  "description": "Smart Reset: the band above the prompt, the /smart-reset pane, usage readings, and the local macOS engine",
+  "modules": ["./register.js"]
+}
