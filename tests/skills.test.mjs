@@ -34,6 +34,18 @@ test('every skill has a name, a description and the ownership rule', () => {
   }
 })
 
+test('every final reply tells the user what to do next', () => {
+  assert.match(skills.set, /To change it, type \/reset-planner:set\. To turn it off, type \/reset-planner:stop\./)
+  assert.match(skills.status, /To change it, type \/reset-planner:set\./)
+  assert.match(skills.stop, /To turn it back on, type \/reset-planner:set\./)
+  for (const text of Object.values(skills)) assert.match(text, /\/login/)
+})
+
+test('set reads bare hours as working hours', () => {
+  assert.match(skills.set, /7 to 11 is morning, 12 is noon, 1 to 6 is afternoon \(13:00 to 18:00\)/)
+  assert.match(skills.set, /Choose Allow/)
+})
+
 test('set uses the one fixed prompt and a safe time zone pattern', () => {
   assert.ok(skills.set.includes('`' + PROMPT + '`'))
   const tz = new RegExp(skills.set.match(/must match `([^`]+)`/)[1])

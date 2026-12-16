@@ -13,6 +13,13 @@ Reply for someone who is not technical, in at most three short lines:
 
 > Your 5-hour limit resets around 11:00 and 16:00, Monday to Friday (Rome time).
 > Next reset: tomorrow around 11:00.
-> To see how much you have used right now, type /usage.
+> To change it, type /reset-planner:set. To see how much you have used, type /usage.
 
-If a task is turned off, say that time is paused. If there are no owned tasks, say: "No reset times are set. Type /reset-planner:set to choose one." If the scheduling tool is not available, say Reset Planner needs Claude Code signed in with a Pro or Max plan.
+Show times as 24-hour time. Never mention cron, tasks or time zone names: say "Rome time", not "Europe/Rome".
+
+If a task is turned off, say that time is paused. If there are no owned tasks, say: "No reset times are set yet. Type /reset-planner:set to choose one."
+
+If the tool is missing or refuses, give the matching plain fix in one line:
+
+- Not signed in, or signed in with an API key: "Reset Planner needs you signed in with your Claude Pro or Max account. Type /login, then try again."
+- Anything else: "This version of Claude can't schedule resets. Update the Claude app or Claude Code, then try again."

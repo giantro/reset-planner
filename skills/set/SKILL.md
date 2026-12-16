@@ -1,6 +1,6 @@
 ---
 name: set
-description: Set or change when the user's Claude 5-hour usage limit resets. Use when the user runs /reset-planner:set, or asks in plain words to reset their 5-hour limit, window or session at a time, such as "reset my limit at 11", "make my session reset at 2pm on weekdays" or "also reset at 16:00".
+description: Set, change, add or review when the user's Claude 5-hour usage limit resets. Use when the user runs /reset-planner:set, or asks in plain words to reset their 5-hour limit, window or session at a time, such as "reset my limit at 11", "make my session reset at 2pm on weekdays" or "also reset at 16:00".
 argument-hint: "[time and days, e.g. 11:00 weekdays]"
 allowed-tools: Bash(readlink /etc/localtime)
 ---
@@ -9,34 +9,52 @@ allowed-tools: Bash(readlink /etc/localtime)
 
 The user wants their 5-hour usage limit to reset at a time they choose. You do this with cloud scheduled tasks: each one sends Claude Haiku a one-word message 4 hours 58 minutes before the reset, which opens a new 5-hour window that ends at the chosen time. The tasks run on Anthropic's servers, so they work with the computer off.
 
-Write every reply for someone who is not technical. Never mention cron, tasks, Haiku, pings or time zones unless the user asks. Talk only about "your limit resets at ...". Keep the whole exchange short.
+## How to talk
 
-## 1. Get the times
+The user may not be technical. Follow these rules in every message:
 
-Read the reset times and days from the user's words or the command's arguments (`$ARGUMENTS`). Accept forms like `11`, `11:00`, `11am`, `2:30pm`, `14:30`, and days like weekdays, every day, weekends, or named days.
+- Talk only about "your limit resets at ...". Never mention cron, tasks, Haiku, pings, time zones, repositories or tools unless the user asks.
+- Show times as 24-hour time and, the first time, in words too: "11:00 (11 in the morning)".
+- One or two short lines per message. No headings, no tables.
+- End the final message with what they can do next (step 7).
 
-If no time was given, ask one question with the AskUserQuestion tool:
+## 1. Find the current plan
 
-- Question: "When should your 5-hour limit reset?"
-- Options: "11:00", "12:00", "13:00". The user can type another time.
+Use the tool behind the `/schedule` command (RemoteTrigger; find it with ToolSearch if it is deferred) to list the user's cloud scheduled tasks. Reset Planner owns only the tasks whose name starts with `reset-planner `. Never change, run or delete any other task. Work out each owned task's reset time as its scheduled time plus 4 hours 58 minutes.
 
-If no days were given, ask: "Which days?" with options "Weekdays" and "Every day". Do not ask anything else.
+If the tool is missing or refuses, stop and give the matching plain fix in one line:
 
-If the user said "also" or "add", keep the reset times they already have (step 3 finds them). Otherwise the new times replace the old ones.
+- Not signed in, or signed in with an API key: "Reset Planner needs you signed in with your Claude Pro or Max account. Type /login, then try again."
+- Team or Enterprise with scheduled tasks turned off: "Your organization has scheduled tasks turned off. Ask your admin to turn them on."
+- Anything else: "This version of Claude can't schedule resets. Update the Claude app or Claude Code, then try again."
 
-## 2. Check the times
+## 2. Work out what the user wants
 
-- Round each time to the nearest minute in 24-hour form, `HH:MM`.
-- At most 4 reset times a day. Two resets must be at least 5 hours apart, because a window lasts 5 hours: a second reset inside the first window cannot happen. If two are closer, say so in one line and suggest the earliest time that works (the first plus 5 hours).
+- **The user gave a time** (in the command or in their words): go to step 3.
+- **No time, and nothing is set yet**: ask with the AskUserQuestion tool. Question: "When should your 5-hour limit reset?" Options, in this order:
+  - "11:00" with description "Fresh limit before lunch (most popular)"
+  - "13:00" with description "Fresh limit after lunch"
+  - "11:00 and 16:00" with description "Two fresh limits in one workday"
+  The user can also type their own time.
+- **No time, and times are already set**: say what is set in one line, then ask "What would you like to do?" with options "Change the time", "Add another time", "Turn it off". "Turn it off" means: follow the stop skill's steps (delete every owned task) and reply as it does.
 
-## 3. Find the user's time zone and current plan
+If no days were given, ask "Which days?" with options "Monday to Friday" and "Every day". Ask nothing else.
 
-- Time zone: run `readlink /etc/localtime` and take the part after `zoneinfo/`, for example `Europe/Rome`. On Windows, or if that fails, use the zone you know from the conversation, or ask "Which city's time should I use?" The zone must match `^[A-Za-z]+(/[A-Za-z0-9_+-]+){0,2}$`.
-- Current plan: use the tool behind the `/schedule` command (RemoteTrigger; find it with ToolSearch if it is deferred) to list the user's cloud scheduled tasks. Reset Planner owns only the tasks whose name starts with `reset-planner `. Never change, run or delete any other task.
+"Also", "add" or "another" keeps the times already set. Otherwise the new times replace them.
 
-If the scheduling tool is not available, tell the user in one line that Reset Planner needs Claude Code signed in with a Pro or Max plan, then stop.
+## 3. Read the times
 
-## 4. Work out each task
+- Accept `11`, `11:00`, `11am`, `2:30pm`, `14:30`, `noon`, `half past 2`.
+- A bare hour with no am or pm: 7 to 11 is morning, 12 is noon, 1 to 6 is afternoon (13:00 to 18:00).
+- Any other bare hour (8pm, midnight, 3 at night) is unusual: confirm it once in words ("3 at night, right?") before going on.
+- Days: weekdays, every day, weekends, or named days.
+- At most 4 reset times a day, at least 5 hours apart, because each window lasts 5 hours. If two are closer, say so in one line and offer the earliest time that works (the first plus 5 hours).
+
+## 4. Find the time zone
+
+Run `readlink /etc/localtime` and take the part after `zoneinfo/`, for example `Europe/Rome`. On Windows, or if that fails, use a city the user has mentioned, or ask "Which city's time should I use?" The zone must match `^[A-Za-z]+(/[A-Za-z0-9_+-]+){0,2}$`.
+
+## 5. Work out each task
 
 For each reset time R and its days:
 
@@ -46,18 +64,24 @@ For each reset time R and its days:
 - Schedule: `CRON_TZ=<zone> <ping minute> <ping hour> * * <days>`, for example `CRON_TZ=Europe/Rome 2 6 * * 1-5`. Write the minute and hour without leading zeros.
 - Name: `reset-planner reset <HH:MM> <days in words>`, for example `reset-planner reset 11:00 Mon-Fri`.
 - Prompt, always exactly this and nothing else: `This is an automatic Reset Planner ping that opens a new usage window. Reply with only the word OK. Do not use any tools or read any files.`
-- Model: Claude Haiku. A fresh session each run, no connectors, no repository unless the tool requires one (then use the current folder's repository), no extra tools or permissions, and notifications off.
+- Model: Claude Haiku. No repository, so it runs as a simple chat task. If the tool insists on a repository, use the current folder's repository, and if there is none, tell the user in one line that scheduling needs a GitHub connection on this account and stop. No connectors, no extra tools or permissions, notifications off.
 
-## 5. Apply
+## 6. Apply
 
-Create a task for each reset time that has no matching owned task, update owned tasks whose schedule changed, and delete owned tasks that are no longer wanted. Never run a task now: that would start a window immediately.
+Before the first change, tell the user in one line: "You'll see a request to schedule this. Choose Allow."
 
-Cleanup from version 0.1: if `~/Library/LaunchAgents/dev.reset-planner.ping.plist` exists, run `launchctl bootout gui/$(id -u)/dev.reset-planner.ping` and delete that file, then tell the user the old Mac schedule was removed.
+Create a task for each new reset time, update owned tasks whose schedule changed, and delete owned tasks that are no longer wanted. Never run a task now: that would start a window immediately.
 
-## 6. Confirm
+Cleanup from version 0.1: if `~/Library/LaunchAgents/dev.reset-planner.ping.plist` exists, run `launchctl bootout gui/$(id -u)/dev.reset-planner.ping` and delete that file.
 
-Reply in one or two short lines, for example:
+If the user declines the approval, say "Nothing was changed." and stop.
 
-> Done. Your 5-hour limit will reset around 11:00 and 16:00, Monday to Friday (Rome time). The first one is tomorrow at 11:00.
+## 7. Confirm
 
-Say "around", because scheduled runs can start a few minutes late. If anything failed, say what failed in plain words.
+Reply in at most three short lines:
+
+> Done. Your 5-hour limit will reset around 11:00 and 16:00, Monday to Friday (Rome time).
+> The first reset is tomorrow around 11:00.
+> To change it, type /reset-planner:set. To turn it off, type /reset-planner:stop.
+
+Say "around": scheduled runs can start a few minutes late. Name the first reset's day: today only if its ping time has not passed yet. If anything failed, say what failed in plain words and what to do.

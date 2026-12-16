@@ -23,7 +23,9 @@ Type:
 /reset-planner:set
 ```
 
-Claude asks two questions: **When should your 5-hour limit reset?** and **Which days?** Approve when Claude asks to create a scheduled task, and you are done.
+Claude asks two questions: **When should your 5-hour limit reset?** and **Which days?** When the request to schedule appears, choose **Allow**. That's it.
+
+Already set up? Type `/reset-planner:set` again to see your times and change, add or turn them off.
 
 You can also just ask Claude in your own words:
 
@@ -49,9 +51,19 @@ To see how much of your limit you have used, type `/usage`.
 - **It only works when no window is open.** If you are already using Claude at 06:02, the early message falls inside your current window and does not move anything that day.
 - **Each run uses a tiny bit of usage**: one short message to Claude Haiku, the cheapest model.
 
+## If something goes wrong
+
+| Claude says | What to do |
+| :- | :- |
+| You need to be signed in with your Pro or Max account | Type `/login` and sign in with your claude.ai account |
+| Your organization has scheduled tasks turned off | Ask your admin to turn on scheduled tasks |
+| This version of Claude can't schedule resets | Update the Claude app or Claude Code |
+| Nothing was changed | You chose Deny on the request. Run `/reset-planner:set` again and choose Allow |
+| `/reset-planner:set` does not appear | Type `/reload-plugins`, or restart the app |
+
 ## How it works
 
-Reset Planner uses Claude Code's own cloud scheduled tasks, the feature behind `/schedule` ([docs](https://code.claude.com/docs/en/routines)). For each reset time, Claude creates a task named `reset-planner reset 11:00 Mon-Fri` that runs 4 hours 58 minutes before the reset, in your time zone. The task asks Haiku to reply "OK" and nothing else. You can see the tasks at claude.ai/code/routines or with `/schedule list`.
+Reset Planner uses Claude Code's own cloud scheduled tasks, the feature behind `/schedule` ([docs](https://code.claude.com/docs/en/routines)). For each reset time, Claude creates a simple chat task, with no code repository, named `reset-planner reset 11:00 Mon-Fri` that runs 4 hours 58 minutes before the reset, in your time zone. The task asks Haiku to reply "OK" and nothing else. You can see the tasks at claude.ai/code/routines or with `/schedule list`.
 
 The plugin is three short instruction files (skills). It has no app, no background program and no settings file.
 

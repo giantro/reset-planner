@@ -1,7 +1,7 @@
 {
   "name": "reset-planner",
   "displayName": "Reset Planner",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "For Claude Pro and Max plans: choose when your 5-hour usage limit resets. Type /reset-planner:set 11:00, or just ask Claude, and a tiny scheduled message from the cloud opens your window at the right time, even with your computer off.",
   "author": {
     "name": "jonny648",
