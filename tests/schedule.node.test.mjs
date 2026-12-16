@@ -11,7 +11,7 @@ const config = (slots, engine = 'cloud') =>
 test('reset time opens the window five hours earlier, two minutes past', () => {
   const t = desiredCloudTasks(config([{ id: 'a', mode: 'reset', time: '11:00', days: [1, 2, 3, 4, 5] }]))
   assert.equal(t.length, 1)
-  assert.equal(t[0].name, 'smart-reset 06:02 Mon-Fri')
+  assert.equal(t[0].name, 'reset-planner 06:02 Mon-Fri')
   assert.equal(t[0].cron, 'CRON_TZ=Europe/Rome 2 6 * * 1-5')
 })
 
@@ -41,9 +41,9 @@ test('local engine: no cloud tasks, one launchd entry per day', () => {
   const c = config([{ id: 'a', mode: 'reset', time: '11:00', days: [1, 2, 3, 4, 5] }], 'local')
   assert.deepEqual(desiredCloudTasks(c), [])
   assert.equal(localEntries(c).length, 5)
-  const plist = launchdPlist('dev.smart-reset.ping', '/x/ping.sh', '/x/ping.log', localEntries(c))
+  const plist = launchdPlist('dev.reset-planner.ping', '/x/ping.sh', '/x/ping.log', localEntries(c))
   assert.match(plist, /<key>Weekday<\/key><integer>1<\/integer><key>Hour<\/key><integer>6<\/integer><key>Minute<\/key><integer>2<\/integer>/)
-  assert.match(pingScript("/usr/local/bin/claude", "/Users/me/.claude/smart-reset"), /--model haiku --max-turns 1/)
+  assert.match(pingScript("/usr/local/bin/claude", "/Users/me/.claude/reset-planner"), /--model haiku --max-turns 1/)
 })
 
 test('next ping found in local time', () => {

@@ -1,4 +1,4 @@
-// Pure scheduling logic for Smart Reset. No mods API calls here, so the
+// Pure scheduling logic for Reset Planner. No mods API calls here, so the
 // functions can be tested directly and reused by the hooks module.
 
 // Length of a Claude usage window, in minutes.
@@ -9,9 +9,9 @@ export const WEEK = [1, 2, 3, 4, 5, 6, 0]
 export const DAY_SHORT = { 0: 'Sun', 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat' }
 export const DAY_LETTER = { 0: 'S', 1: 'M', 2: 'T', 3: 'W', 4: 'T', 5: 'F', 6: 'S' }
 
-export const TASK_PREFIX = 'smart-reset'
+export const TASK_PREFIX = 'reset-planner'
 export const PING_PROMPT =
-  'This is an automatic Smart Reset ping that opens a new usage window. ' +
+  'This is an automatic Reset Planner ping that opens a new usage window. ' +
   'Reply with only the word OK. Do not use any tools.'
 
 export function defaultConfig(timezone) {
@@ -193,7 +193,7 @@ export function pingScript(claudeBin, workDir) {
   const q = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'"
   return [
     '#!/bin/sh',
-    '# Smart Reset local engine: opens a new Claude usage window with one tiny Haiku message.',
+    '# Reset Planner local engine: opens a new Claude usage window with one tiny Haiku message.',
     'cd ' + q(workDir) + ' || exit 1',
     'echo "[$(date)] ping"',
     q(claudeBin) + ' -p --model haiku --max-turns 1 ' + q(PING_PROMPT),

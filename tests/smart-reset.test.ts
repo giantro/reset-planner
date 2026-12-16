@@ -2,12 +2,12 @@ import { expect, test, mock } from 'claude-code/testing'
 // Mod tests: run with `claude plugin test`. Logic tests: `node --test tests/schedule.node.test.mjs`.
 
 const PANE = {
-  plugin: 'smart-reset',
+  plugin: 'reset-planner',
   component: 'Pane',
-  requestId: 'smart-reset',
+  requestId: 'reset-planner',
   viewport: { columns: 120, rows: 40 },
   props: {
-    title: 'Smart Reset',
+    title: 'Reset Planner',
     isFocused: true,
     bodyColumns: 100,
     placement: 'inline',
@@ -43,16 +43,16 @@ test('the pane edits the schedule and writes the plan file', async ($, on) => {
   // Default slot s1 is reset at 11:00 on weekdays; move it to 10:00 and add Saturday
   await ui.select({ key: 'h-s1', value: '10' })
   await ui.press({ key: 'day-s1-6' })
-  const plan = JSON.parse([...files.entries()].find(([p]) => p.endsWith('/smart-reset/schedule.json'))![1])
+  const plan = JSON.parse([...files.entries()].find(([p]) => p.endsWith('/reset-planner/schedule.json'))![1])
   expect(plan.tasks[0].cron).toMatch(/ 2 5 \* \* 1,2,3,4,5,6$/)
   await ui.unmount()
 })
 
-test('/smart-reset status prints the schedule', async ($, on) => {
+test('/reset-planner status prints the schedule', async ($, on) => {
   mock.store(on, {})
   mock.env(on, { HOME: '/home/test' })
   on('fs.exists', () => ({ value: false }))
-  const answer = await $.command.run({ command: 'smart-reset', args: 'status' })
+  const answer = await $.command.run({ command: 'reset-planner', args: 'status' })
   expect(answer.text).toContain('Schedule (')
   expect(answer.text).toContain('window 06:00 to 11:00')
 })

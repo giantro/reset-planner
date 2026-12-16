@@ -1,9 +1,9 @@
-// Smart Reset: choose when your Claude usage window resets, and let a tiny
+// Reset Planner: choose when your Claude usage window resets, and let a tiny
 // scheduled Haiku message open the window at the right moment.
 //
-// This module draws the band above the prompt and the /smart-reset pane, keeps
+// This module draws the band above the prompt and the /reset-planner pane, keeps
 // the schedule, installs the optional local engine on macOS, and hands cloud
-// syncing to the smart-reset:sync skill.
+// syncing to the reset-planner:sync skill.
 
 import {
   DAY_LETTER,
@@ -28,8 +28,8 @@ import {
   sessionStartMinutes,
 } from './schedule.js'
 
-const PANE = 'smart-reset'
-const LAUNCHD_LABEL = 'dev.smart-reset.ping'
+const PANE = 'reset-planner'
+const LAUNCHD_LABEL = 'dev.reset-planner.ping'
 
 const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: pad2(h), label: pad2(h) }))
 const MINUTES = Array.from({ length: 12 }, (_, i) => ({ value: pad2(i * 5), label: pad2(i * 5) }))
@@ -56,9 +56,9 @@ let platform = ''
 
 async function baseDir($) {
   const configDir = await $.env.get('CLAUDE_CONFIG_DIR')
-  if (configDir) return configDir + '/smart-reset'
+  if (configDir) return configDir + '/reset-planner'
   const home = (await $.env.get('HOME')) || (await $.env.get('USERPROFILE')) || '.'
-  return home + '/.claude/smart-reset'
+  return home + '/.claude/reset-planner'
 }
 
 function localTimezone() {
@@ -92,7 +92,7 @@ async function saveConfig($) {
   await $.store.set('config', cfg)
   const dir = await baseDir($)
   const plan = {
-    note: 'Written by the Smart Reset plugin. Edit the schedule with /smart-reset, not here.',
+    note: 'Written by the Reset Planner plugin. Edit the schedule with /reset-planner, not here.',
     timezone: cfg.timezone,
     engine: cfg.engine,
     model: 'haiku',
@@ -130,7 +130,7 @@ async function syncNow($) {
   notice = parts.filter(Boolean).join(' ')
   $.ui.invalidate('ui.render')
   // The skill also removes cloud tasks when the engine is local-only.
-  $.prompt.submit({ text: '/smart-reset:sync', asUser: true })
+  $.prompt.submit({ text: '/reset-planner:sync', asUser: true })
 }
 
 async function detectPlatform($) {
@@ -276,13 +276,13 @@ export function register(on) {
     })
     try {
       await $.command.register({
-        name: 'smart-reset',
+        name: 'reset-planner',
         description: 'Choose when your 5-hour usage window resets',
         argumentHint: '[status|sync]',
         immediate: true,
       })
     } catch (err) {
-      notice = 'Could not add /smart-reset: ' + err
+      notice = 'Could not add /reset-planner: ' + err
     }
     return next(e)
   })
@@ -292,7 +292,7 @@ export function register(on) {
     return next(e)
   })
 
-  on('command.run', { command: 'smart-reset' }, async ($, e) => {
+  on('command.run', { command: 'reset-planner' }, async ($, e) => {
     if (!cfg) await loadState($)
     const arg = (e.args || '').trim().toLowerCase()
     if (arg === 'status') return { text: statusText(new Date()), isTextDisplayOnly: true }
@@ -300,7 +300,7 @@ export function register(on) {
       await syncNow($)
       return { text: 'Syncing your schedule. ' + notice, isTextDisplayOnly: true }
     }
-    await $.ui.open({ id: PANE, title: 'Smart Reset', focus: true, closeOnEscape: true })
+    await $.ui.open({ id: PANE, title: 'Reset Planner', focus: true, closeOnEscape: true })
     return {}
   })
 
@@ -317,10 +317,10 @@ export function register(on) {
       children: [
         Button({
           key: 'band-open',
-          label: 'Smart Reset',
+          label: 'Reset Planner',
           plain: true,
           onPress: async () => {
-            await $.ui.open({ id: PANE, title: 'Smart Reset', focus: true, closeOnEscape: true })
+            await $.ui.open({ id: PANE, title: 'Reset Planner', focus: true, closeOnEscape: true })
           },
         }),
         Text({ dimColor: true, wrap: 'truncate-end', children: [windowLine(now).replace('5h window: ', '5h ') + ' · ' + nextLine(now) + ' (' + cloud + ')'] }),

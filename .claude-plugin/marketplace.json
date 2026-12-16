@@ -1,10 +1,10 @@
 {
-  "name": "smart-reset",
+  "name": "reset-planner",
   "owner": { "name": "jonny648", "url": "https://github.com/jonny648" },
-  "description": "Smart Reset for Claude Code",
+  "description": "Reset Planner for Claude Code",
   "plugins": [
     {
-      "name": "smart-reset",
+      "name": "reset-planner",
       "source": ".",
       "description": "Choose when your 5-hour usage window resets."
     }

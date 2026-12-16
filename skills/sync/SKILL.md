@@ -1,26 +1,26 @@
 ---
 name: sync
-description: Sync the Smart Reset schedule to Claude Code cloud scheduled tasks. Use when the user runs /smart-reset:sync, presses Sync now in the Smart Reset pane, or asks to apply, update or remove their Smart Reset pings.
+description: Sync the Reset Planner schedule to Claude Code cloud scheduled tasks. Use when the user runs /reset-planner:sync, presses Sync now in the Reset Planner pane, or asks to apply, update or remove their Reset Planner pings.
 ---
 
-# Sync Smart Reset to cloud scheduled tasks
+# Sync Reset Planner to cloud scheduled tasks
 
-Smart Reset opens the user's 5-hour usage window at chosen times by sending one tiny Haiku message on a schedule. The plugin's pane writes the wanted schedule to a file. Your job is to make the user's cloud scheduled tasks match that file exactly, then record the result. Keep the conversation short: this is a background chore, not a discussion.
+Reset Planner opens the user's 5-hour usage window at chosen times by sending one tiny Haiku message on a schedule. The plugin's pane writes the wanted schedule to a file. Your job is to make the user's cloud scheduled tasks match that file exactly, then record the result. Keep the conversation short: this is a background chore, not a discussion.
 
 ## 1. Read the plan
 
-Read `schedule.json` in the Smart Reset folder:
+Read `schedule.json` in the Reset Planner folder:
 
-- `$CLAUDE_CONFIG_DIR/smart-reset/schedule.json` when that variable is set
-- otherwise `~/.claude/smart-reset/schedule.json`
+- `$CLAUDE_CONFIG_DIR/reset-planner/schedule.json` when that variable is set
+- otherwise `~/.claude/reset-planner/schedule.json`
 
-It holds `tasks`, a list of `{ name, cron, prompt }`, plus `model`, `engine` and `hash`. If the file is missing, tell the user to open `/smart-reset`, set a time and press **Sync now**, then stop.
+It holds `tasks`, a list of `{ name, cron, prompt }`, plus `model`, `engine` and `hash`. If the file is missing, tell the user to open `/reset-planner`, set a time and press **Sync now**, then stop.
 
-An empty `tasks` list is valid. It means the user chose the local engine only, or turned every time off, so all Smart Reset cloud tasks must be removed.
+An empty `tasks` list is valid. It means the user chose the local engine only, or turned every time off, so all Reset Planner cloud tasks must be removed.
 
 ## 2. Compare with the cloud
 
-Use the same tool the built-in `/schedule` command uses to manage cloud scheduled tasks (RemoteTrigger; search for it with ToolSearch if it is deferred). List the user's cloud scheduled tasks. Smart Reset owns every task whose name starts with `smart-reset `. Leave every other task alone.
+Use the same tool the built-in `/schedule` command uses to manage cloud scheduled tasks (RemoteTrigger; search for it with ToolSearch if it is deferred). List the user's cloud scheduled tasks. Reset Planner owns every task whose name starts with `reset-planner `. Leave every other task alone.
 
 For each task in the plan:
 
@@ -31,7 +31,7 @@ For each task in the plan:
   - prompt: `prompt`, exactly as written
   - model: Claude Haiku, the cheapest model offered (the file's `model` field says `haiku`)
   - a fresh session on each run, no connectors, and notifications off
-  - if a repository is required, use the user's copy of the `smart-reset` repository when they have one, or else the repository of the current folder. Ask the user only if neither exists.
+  - if a repository is required, use the user's copy of the `reset-planner` repository when they have one, or else the repository of the current folder. Ask the user only if neither exists.
 
 Then delete every owned task whose name is not in the plan.
 
@@ -51,7 +51,7 @@ Write `sync-state.json` next to `schedule.json`:
 }
 ```
 
-The Smart Reset band reads this file to show **Synced**. Write it only when every create, update and delete succeeded.
+The Reset Planner band reads this file to show **Synced**. Write it only when every create, update and delete succeeded.
 
 ## 4. Report
 
