@@ -1,76 +1,77 @@
 # Reset Planner
 
-Choose when your Claude 5-hour usage window resets.
+Choose when your Claude 5-hour usage limit resets.
 
-On the Claude Pro and Max plans, usage has a 5-hour session limit: the window opens with your first message and resets 5 hours later ([Anthropic: usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work)). If you start working at 9:00, you can run out mid-morning and wait until 14:00. Reset Planner sends one tiny Haiku message earlier, at a time you pick, so the window is already open when you sit down and resets when it suits you. For example, a ping at 06:02 opens a window that resets at about 11:00, and the next window covers your afternoon.
+On the Claude Pro and Max plans, your usage limit runs in 5-hour windows. A window starts with your first message and resets 5 hours later ([Anthropic: usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work)). If you start at 9:00 and use a lot, you can run out mid-morning and wait until 14:00.
 
-**Who it is for**: Pro and Max subscribers. Verified Ultra accounts have no 5-hour limit, only weekly limits, so Reset Planner does nothing useful for them; an Ultra account still waiting for verification has a temporary 5-hour limit and can use it until then ([Anthropic: Ultra plan](https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan)). Team and Enterprise seats that have a 5-hour limit can use it where the organization allows cloud scheduled tasks. Reset Planner never raises your total usage: weekly limits stay exactly the same.
-
-It installs into Claude Code as a plugin, in the terminal and in the Code tab of the Claude Desktop app. There is no separate app.
-
-## What you get
-
-- **A band above the prompt**: 5-hour usage, when the window resets and how long until then, the next scheduled ping, and whether your schedule is synced. On an account without a 5-hour limit it says so.
-- **A schedule editor** (`/reset-planner`, or click the band): add as many times as you like. For each one, pick **Reset at** (when the window should end) or **Start at** (when it should open), the time, and the days of the week. Reset Planner warns you when a time falls inside an earlier window, because a ping there would not move the reset.
-- **Two engines**:
-  - **Cloud** (default): a Claude Code cloud scheduled task runs the ping on Anthropic's servers, so it works with your computer off. Cloud scheduled tasks are available on Pro, Max, Ultra, Team and Enterprise plans ([docs](https://code.claude.com/docs/en/routines)).
-  - **This Mac**: a launchd agent runs `claude -p --model haiku` on your Mac. It needs the Mac on. If the Mac is asleep at ping time, macOS runs the ping when it wakes, which opens the window later than planned. Use it alone or together with the cloud.
+Reset Planner starts the window for you earlier, while you sleep, so it resets when it suits you. Tell it "reset at 11:00" and it sends Claude one tiny message at 06:02 every morning. Your window then resets around 11:00, and a fresh one covers your afternoon. It runs in the cloud, so your computer can be off.
 
 ## Install
 
-Requires Claude Code v2.1.331 or later (built and validated with v2.1.348), signed in with your claude.ai account.
+In the Claude Desktop app (Code tab) or Claude Code in the terminal, type these two lines, one at a time:
 
 ```text
 /plugin marketplace add jonny648/reset-planner
 /plugin install reset-planner@reset-planner
 ```
 
-Claude Code reloads plugins after the install; if `/reset-planner` does not appear, run `/reload-plugins`. Auto-update is off by default for third-party marketplaces, so to update later run `/plugin`, open **Marketplaces**, select `reset-planner` and choose **Update marketplace**.
-
 ## Use
 
-1. Run `/reset-planner`. Set your times and days, and pick an engine.
-2. Press **Sync now**. Claude creates or updates the cloud scheduled tasks named `reset-planner ...` (you can see them at claude.ai/code/routines or with `/schedule list`) and installs the Mac agent if you chose it.
-3. Check the band after the first ping: it shows when your window resets. Approve the scheduling tool the first time Claude asks.
+Type:
 
-Commands:
+```text
+/reset-planner:set
+```
+
+Claude asks two questions: **When should your 5-hour limit reset?** and **Which days?** Approve when Claude asks to create a scheduled task, and you are done.
+
+You can also just ask Claude in your own words:
+
+- "Reset my limit at 11 on weekdays"
+- "Also reset it at 16:00"
+- "When does my limit reset?"
+- "Stop the automatic resets"
 
 | Command | What it does |
 | :- | :- |
-| `/reset-planner` | Open the editor |
-| `/reset-planner status` | Print usage, the schedule and the sync state |
-| `/reset-planner sync` | Sync without opening the editor |
-| `/reset-planner:sync` | The skill that syncs cloud tasks (run by **Sync now**) |
+| `/reset-planner:set 11:00 weekdays` | Set or change your reset times |
+| `/reset-planner:status` | Show your reset times and the next one |
+| `/reset-planner:stop` | Turn it off |
+
+To see how much of your limit you have used, type `/usage`.
+
+## Good to know
+
+- **Who it is for**: Pro and Max plans. Verified Ultra accounts have no 5-hour limit, so they do not need it ([Anthropic: Ultra plan](https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan)). Team and Enterprise seats can use it where the organization allows cloud scheduled tasks.
+- **It never gives you more usage.** Your weekly limit stays the same. It only moves when the 5-hour window resets.
+- **Times are approximate.** Scheduled runs can start a few minutes late, so a reset set for 11:00 happens around 11:02, sometimes a few minutes later.
+- **Up to 4 resets a day**, at least 5 hours apart, because each window lasts 5 hours.
+- **It only works when no window is open.** If you are already using Claude at 06:02, the early message falls inside your current window and does not move anything that day.
+- **Each run uses a tiny bit of usage**: one short message to Claude Haiku, the cheapest model.
 
 ## How it works
 
-- The editor stores your schedule and writes `~/.claude/reset-planner/schedule.json`.
-- **Cloud**: the `reset-planner:sync` skill makes your cloud scheduled tasks match that file, using Claude Code's own scheduled tasks feature (the one behind `/schedule`). Each task runs Haiku with a one-line prompt asking for the word OK. Cron times keep your time zone (`CRON_TZ=`), and fire 2 minutes past the minute you chose, because cloud runs exactly on the hour can start late.
-- **Mac**: the plugin writes `~/.claude/reset-planner/ping.sh` and `~/Library/LaunchAgents/dev.reset-planner.ping.plist`, and loads it with `launchctl`. Choosing the cloud engine again removes it. Output goes to `~/.claude/reset-planner/ping.log`.
-- Usage readings come from the same `rate_limits` data the Claude Code status line receives ([docs](https://code.claude.com/docs/en/statusline)). They appear after the first reply in a session, and Reset Planner remembers the last reading between sessions.
+Reset Planner uses Claude Code's own cloud scheduled tasks, the feature behind `/schedule` ([docs](https://code.claude.com/docs/en/routines)). For each reset time, Claude creates a task named `reset-planner reset 11:00 Mon-Fri` that runs 4 hours 58 minutes before the reset, in your time zone. The task asks Haiku to reply "OK" and nothing else. You can see the tasks at claude.ai/code/routines or with `/schedule list`.
 
-## Costs and limits
-
-- Each ping is one short Haiku request. A cloud ping runs as a small Claude Code cloud session, so it probably uses a little more than a chat message. Scheduled tasks draw on your subscription usage the same way interactive sessions do, including your weekly limit.
-- A ping only moves your reset when no window is open at that moment.
-- Cloud scheduled tasks are a Claude Code research preview feature; their limits and behaviour can change.
-- Anthropic documents that the window starts with your first message, but not whether the start is rounded. Check the reset time in the band after the first ping and adjust if needed.
-- Cloud runs can start a few minutes late, and cloud tasks cannot run more often than once an hour.
+The plugin is three short instruction files (skills). It has no app, no background program and no settings file.
 
 ## Security
 
-- The ping can only answer in text: it runs Haiku with no tools, no MCP servers and no saved session (`--tools '' --strict-mcp-config --no-session-persistence`), and the cloud tasks use one fixed prompt.
-- The sync skill treats `schedule.json` as data. It checks every task name, cron line and prompt against fixed patterns before it touches your cloud tasks, and it only ever changes tasks whose name starts with `reset-planner `.
-- Time zones, paths and commands written into cron lines, `ping.sh` and the launchd file are validated and quoted, and tests run hostile values through a real shell to prove nothing executes.
-- Nothing leaves your machine except the scheduled tasks you sync to your own Claude account.
+- Every task uses one fixed prompt that asks only for the word OK, runs Haiku with no connectors and no extra tools, and never runs on install.
+- Reset Planner only changes tasks whose name starts with `reset-planner `. Your other scheduled tasks are never touched.
+- Your time zone is checked against a strict pattern before it goes into a schedule.
+- Creating or changing a task always asks for your approval.
+
+## Upgrading from 0.1
+
+Version 0.1 had a panel, a band above the prompt and a Mac option. They are gone. Run `/reset-planner:set` once and choose your times again: it replaces the old cloud tasks and removes the old Mac schedule if you had one. You can delete the old folder `~/.claude/reset-planner`.
 
 ## Development
 
 ```bash
-claude --plugin-dir ./reset-planner   # load from a checkout
+claude --plugin-dir ./reset-planner      # load from a checkout
 claude plugin validate ./reset-planner
-cd reset-planner && claude plugin test           # mod tests (pane and command)
-node --test tests/schedule.node.test.mjs       # scheduling logic tests
+node --test tests/skills.test.mjs        # checks the skills and their time rules
 ```
 
 ## Disclaimer

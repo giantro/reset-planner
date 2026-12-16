@@ -1,4 +1,0 @@
-{
-  "description": "Reset Planner: the band above the prompt, the /reset-planner pane, usage readings, and the local macOS engine",
-  "modules": ["./register.js"]
-}
