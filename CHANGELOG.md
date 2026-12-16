@@ -6,8 +6,7 @@ All notable changes to Reset Planner are listed here. The format follows [Keep a
 
 ### Changed
 
-- Install is now one line: `/plugin install jonny648/reset-planner`. Requires Claude Code 2.1.337 or later.
-- README install steps rewritten, with a Desktop app fallback and an update section.
+- README install steps rewritten around `/plugin marketplace add jonny648/reset-planner`, with an update section.
 
 ## [0.2.1] - 2026-12-16
 

@@ -18,7 +18,7 @@
     "reset"
   ],
   "engines": {
-    "claude-code": ">=2.1.337"
+    "claude-code": ">=2.1.331"
   },
   "icon": ".claude-plugin/icon.png"
 }

@@ -20,19 +20,17 @@ Reset Planner starts the window for you earlier, while you sleep, so it resets w
 
 ## Install
 
-You need a Claude Pro or Max plan and Claude Code version 2.1.337 or later, signed in with your claude.ai account.
+You need a Claude Pro or Max plan and Claude Code signed in with your claude.ai account, in the Claude Desktop app (Code tab) or the terminal.
 
-**Step 1.** In Claude Code, type this line and press Enter:
+**Step 1.** Type this line into Claude Code and press Enter:
 
 ```text
-/plugin install jonny648/reset-planner
+/plugin marketplace add jonny648/reset-planner
 ```
 
-For safety, Claude Code wants you to type `/plugin install` yourself. You can paste the `jonny648/reset-planner` part after it.
+Then install Reset Planner when Claude Code offers it. If it doesn't offer it, type `/plugin`, find **reset-planner** in the list and press Enter to install.
 
 **Step 2.** Type `/reset-planner:set` and answer the two questions. Done.
-
-**Using the Claude Desktop app?** Type the same line into the prompt box of the **Code** tab. If the app doesn't accept it, do it once in the terminal instead: open the Terminal app, type `claude`, press Enter, then type the line. The terminal and the Desktop app share the same plugins, so Reset Planner then shows up in both.
 
 ## Use
 
@@ -79,7 +77,6 @@ To see how much of your limit you have used, type `/usage`.
 | This version of Claude can't schedule resets | Update the Claude app or Claude Code |
 | Nothing was changed | You chose Deny on the request. Run `/reset-planner:set` again and choose Allow |
 | `/reset-planner:set` does not appear | Type `/reload-plugins`, or restart the app |
-| `/plugin install` doesn't recognise the address | Update Claude Code to version 2.1.337 or later, then try again |
 
 ## How it works
 
