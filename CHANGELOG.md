@@ -6,7 +6,8 @@ All notable changes to Reset Planner are listed here. The format follows [Keep a
 
 ### Changed
 
-- README install steps rewritten around `/plugin marketplace add jonny648/reset-planner`, with an update section.
+- Install by sending Claude one message, with `/plugin marketplace add giantro/reset-planner` as the alternative. Update section added.
+- The repository moved to `giantro/reset-planner`.
 
 ## [0.2.1] - 2026-12-16
 
@@ -40,4 +41,4 @@ All notable changes to Reset Planner are listed here. The format follows [Keep a
 
 - First release: a schedule panel, a usage band above the prompt, cloud and Mac engines, and a sync command.
 
-[0.2.1]: https://github.com/jonny648/reset-planner/releases/tag/v0.2.1
+[0.2.1]: https://github.com/giantro/reset-planner/releases/tag/v0.2.1

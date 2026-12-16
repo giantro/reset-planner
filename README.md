@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jonny648/reset-planner/actions/workflows/ci.yml"><img src="https://github.com/jonny648/reset-planner/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/jonny648/reset-planner/releases/latest"><img src="https://img.shields.io/github/v/release/jonny648/reset-planner" alt="Latest release"></a>
+  <a href="https://github.com/giantro/reset-planner/actions/workflows/ci.yml"><img src="https://github.com/giantro/reset-planner/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/giantro/reset-planner/releases/latest"><img src="https://img.shields.io/github/v/release/giantro/reset-planner" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
@@ -22,15 +22,19 @@ Reset Planner starts the window for you earlier, while you sleep, so it resets w
 
 You need a Claude Pro or Max plan and Claude Code signed in with your claude.ai account, in the Claude Desktop app (Code tab) or the terminal.
 
-**Step 1.** Type this line into Claude Code and press Enter:
+**Step 1.** Copy this message, send it to Claude in Claude Code, and choose **Allow** when Claude asks to run the command:
 
 ```text
-/plugin marketplace add jonny648/reset-planner
+Install this Claude Code plugin for me by running: claude plugin install reset-planner --marketplace giantro/reset-planner
 ```
 
-Then install Reset Planner when Claude Code offers it. If it doesn't offer it, type `/plugin`, find **reset-planner** in the list and press Enter to install.
+**Step 2.** Type `/reload-plugins` (or restart the app), then type `/reset-planner:set` and answer the two questions. Done.
 
-**Step 2.** Type `/reset-planner:set` and answer the two questions. Done.
+**Prefer a command?** Type this instead, then install Reset Planner when Claude Code offers it, or from the list that `/plugin` opens:
+
+```text
+/plugin marketplace add giantro/reset-planner
+```
 
 ## Use
 
@@ -77,6 +81,7 @@ To see how much of your limit you have used, type `/usage`.
 | This version of Claude can't schedule resets | Update the Claude app or Claude Code |
 | Nothing was changed | You chose Deny on the request. Run `/reset-planner:set` again and choose Allow |
 | `/reset-planner:set` does not appear | Type `/reload-plugins`, or restart the app |
+| Claude says the `claude` command was not found | Use the `/plugin marketplace add giantro/reset-planner` command instead |
 
 ## How it works
 
@@ -101,7 +106,7 @@ Version 0.1 had a panel, a band above the prompt and a Mac option. They are gone
 
 ## Contributing
 
-Bug reports and ideas are welcome in [issues](https://github.com/jonny648/reset-planner/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) to work on the code, [SECURITY.md](SECURITY.md) to report a security problem, and [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Bug reports and ideas are welcome in [issues](https://github.com/giantro/reset-planner/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) to work on the code, [SECURITY.md](SECURITY.md) to report a security problem, and [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## Disclaimer
 

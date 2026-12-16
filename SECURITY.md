@@ -6,7 +6,7 @@ Only the latest release receives fixes.
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for a security problem. Report it privately through [GitHub security advisories](https://github.com/jonny648/reset-planner/security/advisories/new). You can expect a first reply within 7 days.
+Please do not open a public issue for a security problem. Report it privately through [GitHub security advisories](https://github.com/giantro/reset-planner/security/advisories/new). You can expect a first reply within 7 days.
 
 ## What Reset Planner can do
 

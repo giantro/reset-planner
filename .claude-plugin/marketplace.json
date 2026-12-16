@@ -1,8 +1,8 @@
 {
   "name": "reset-planner",
   "owner": {
-    "name": "jonny648",
-    "url": "https://github.com/jonny648"
+    "name": "giantro",
+    "url": "https://github.com/giantro"
   },
   "description": "Reset Planner: choose when your Claude 5-hour usage limit resets.",
   "plugins": [
